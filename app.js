@@ -1,6 +1,7 @@
 import * as E from './game-engine.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const key='white-elephant-game-v4';
+const previousKey='white-elephant-game-v3';
 let game=null,rules={...E.DEFAULT_RULES},undo=[],selected=null,order='listed',pendingGiftId=null;
 const defs=[
 ['maxStealsPerGift','Steals allowed per gift',0,10,'steals','0 = unlimited'],
@@ -52,7 +53,7 @@ function render(){
  $('#turn-number').textContent=bonus?'★':done?'✓':'#'+game.turnNumber;$('#turn-number-label').textContent=bonus?'BONUS':done?'DONE':'TURN';
  $('#turn-player-avatar').textContent=p?.name?.[0]?.toUpperCase()||'—';$('#turn-player-name').textContent=p?.name||'No active player';$('#turn-player-detail').textContent=game.responderId?'Responding to a steal':bonus?'Player #1 final turn':'Scheduled player';
  $('#chain-chip').textContent=game.chain.steals+' steals in this chain';$('#chain-chip').classList.toggle('hidden',!game.chain.steals);$('#forced-chip').classList.toggle('hidden',!forced);
- const mayOpen=!done&&!bonus&&!game.responderId&&wrapped.length>0;
+ const mayOpen=!done&&!bonus&&wrapped.length>0;
  $('#new-gift-action').classList.toggle('hidden',!mayOpen);
  $('#open-gift-select').innerHTML=wrapped.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('');
  $('#steal-action-wrap').classList.toggle('hidden',!(!done&&targets.length));
@@ -84,7 +85,7 @@ function exportBackup(){if(!game)return toast('No game to export.');let blob=new
 function importBackup(file){let reader=new FileReader();reader.onload=()=>{try{game=E.importGame(reader.result);game.gifts.forEach((g,i)=>{if(!g.label)g.label='Gift #'+(i+1);if(g.displayName===undefined)g.displayName=g.history?.length?g.label:null});undo=[];render();setTab('game');toast('Game imported.')}catch(e){toast(e.message)}};reader.readAsText(file)}
 function toggleTV(on){document.body.classList.toggle('tv-mode',on);$('#tv-mode-button').textContent=on?'Exit TV mode':'TV mode';$('#tv-exit-button').classList.toggle('hidden',!on);$('#tv-mode-indicator').classList.toggle('hidden',!on);if(on){setTab('game');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
 $('#players-input').value='';$('#gifts-input')?.remove();
-try{let s=JSON.parse(localStorage.getItem(key)||'null');if(s){game=s.game;rules={...E.DEFAULT_RULES,...s.rules};undo=s.undo||[];if(game)$('#players-input').value=game.players.map(p=>p.name).join('\n')}}catch{}
+try{let s=JSON.parse(localStorage.getItem(key)||localStorage.getItem(previousKey)||'null');if(s){game=s.game;rules={...E.DEFAULT_RULES,...s.rules};undo=s.undo||[];if(game)$('#players-input').value=game.players.map(p=>p.name).join('\n')}}catch{}
 buildRules();counts();$('#players-input').oninput=counts;
 $('#order-select').onchange=e=>{order=e.target.value;counts()};
 $('#load-example').onclick=()=>{$('#players-input').value='Alex\nBlake\nCasey\nDevon\nEmerson\nFinley';counts()};
