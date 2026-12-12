@@ -1,4 +1,4 @@
-export const DEFAULT_RULES={maxStealsPerGift:0,maxStealsInitiatedPerPlayer:0,maxTimesStolenFromPerPlayer:0,maxStealsPerTurn:2,maxStealsSameGiftPerChain:0,maxOwnershipChangesPerGift:0,giftProtectionTurns:0,minimumGiftHoldTurns:0,maxBonusChainSteals:3,enforcePreviousOwnership:true,enforceChainLimit:true,playerOneBonus:true,allowVoluntaryTrades:true,allowSameGiftMultipleTimesPerChain:false,preventSameVictimTwicePerChain:false};
+export const DEFAULT_RULES={maxStealsPerGift:0,maxStealsInitiatedPerPlayer:0,maxTimesStolenFromPerPlayer:0,maxStealsPerTurn:2,maxStealsSameGiftPerChain:0,maxOwnershipChangesPerGift:0,giftProtectionTurns:0,minimumGiftHoldTurns:0,maxBonusChainSteals:3,enforcePreviousOwnership:true,enforceChainLimit:true,playerOneBonus:true,allowVoluntaryTrades:true,allowSameGiftMultipleTimesPerChain:true,preventSameVictimTwicePerChain:false};
 export const normalizeRules=r=>({...DEFAULT_RULES,...r});
 export const cloneGame=g=>JSON.parse(JSON.stringify(g));
 export const getPlayer=(g,id)=>g.players.find(p=>p.id===id);
