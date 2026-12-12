@@ -1,4 +1,4 @@
-import * as E from './game-engine.js';
+import * as E from './game-engine.js?v=20261212-2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const key='white-elephant-game-v4';
 const previousKey='white-elephant-game-v3';
@@ -98,5 +98,5 @@ $('#open-setup-from-game').onclick=()=>setTab('setup');$('#go-game-from-history'
 $('#reset-game-button').onclick=()=>{if(confirm('Clear the current game and start over?')){game=null;undo=[];localStorage.removeItem(key);setTab('setup');toast('Game cleared.')}};
 $('#trade-button').onclick=()=>doTrade($('#trade-player-a').value,$('#trade-player-b').value);$('#trade-button-history').onclick=()=>doTrade($('#trade-player-a-history').value,$('#trade-player-b-history').value);
 $('#tv-mode-button').onclick=()=>toggleTV(!document.body.classList.contains('tv-mode'));$('#tv-exit-button').onclick=$('#tv-exit-floating').onclick=()=>toggleTV(false);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').then(reg=>reg.update()).catch(()=>{}));
 if(game){$('#players-input').value=game.players.map(p=>p.name).join('\n');render();setTab('game')}else setTab('setup');
