@@ -11,3 +11,23 @@ body.tv-mode{background:#101a14;color:#f5f7f3}body.tv-mode .app-shell{max-width:
 @media(min-width:1500px){body.tv-mode .gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:950px){body.tv-mode .action-layout{grid-template-columns:1fr}body.tv-mode .action-layout>.stack>.action-panel{grid-column:1;grid-row:1}body.tv-mode .action-layout>.stack>.panel:first-child{grid-column:1;grid-row:2}body.tv-mode .action-layout>.stack>.panel:nth-child(2){grid-column:1;grid-row:3}}
 @media(max-width:600px){body.tv-mode .app-shell{padding:0 12px}body.tv-mode .turn-card h2{font-size:32px}body.tv-mode .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.tv-mode .action-layout{display:grid}}
+
+/* TV presentation is the default: retain the currently selected screen so the house rules can be reviewed before play. */
+body.tv-mode #view-setup,body.tv-mode #view-history{display:block!important}
+body.tv-mode #view-game{display:none!important}
+body.tv-mode #view-setup.active,body.tv-mode #view-history.active,body.tv-mode #view-game.active{display:block!important}
+body.tv-mode .tabs{display:flex!important}
+body.tv-mode .tabs .tab-button{color:#d4dfd5;border-color:transparent}
+body.tv-mode .tabs .tab-button.active{color:#f1d59b;border-color:#d6b36e}
+body.tv-mode #view-setup .layout-two{grid-template-columns:minmax(0,1fr) minmax(340px,42%)}
+body.tv-mode #view-setup .panel{padding:clamp(18px,2vw,30px)}
+body.tv-mode #view-setup textarea,body.tv-mode #view-setup select{font-size:18px}
+body.tv-mode #view-setup .rule-control label{font-size:16px}
+body.tv-mode #view-setup .rule-control p,body.tv-mode #view-setup .switch-row small{font-size:13px}
+body.tv-mode #view-setup .rule-control output,body.tv-mode #view-setup .switch-row b{font-size:14px}
+body.tv-mode #view-game.active{display:block!important}
+body.tv-mode .game-instructions{margin-bottom:18px}
+body.tv-mode .game-instructions ol{padding-left:25px;display:grid;grid-template-columns:1fr 1fr;gap:10px 32px}
+body.tv-mode .game-instructions li{color:#e0e9e1;font-size:clamp(13px,1.15vw,17px);line-height:1.5;padding-left:4px}
+body.tv-mode .tv-mode-indicator{display:block}
+@media(max-width:950px){body.tv-mode #view-setup .layout-two{grid-template-columns:1fr}body.tv-mode .game-instructions ol{grid-template-columns:1fr}}
