@@ -19,7 +19,7 @@
         <div class="brand-mark" aria-hidden="true">🎁</div>
         <div><h1>White Elephant</h1><p>Game Manager</p></div>
       </div>
-      <div class="header-right"><span id="save-status">Ready to set up</span><button class="header-link" type="button" id="import-button">Import game</button></div>
+      <div class="header-right"><span id="save-status">Ready to set up</span><button class="header-link" type="button" id="tv-mode-button">TV mode</button><button class="header-link" type="button" id="import-button">Import game</button></div>
     </header>
 
     <nav class="tabs" aria-label="Main sections">
@@ -43,11 +43,9 @@
           </section>
 
           <section class="panel">
-            <div class="panel-head"><div><h3>Gift numbers or labels</h3><p class="panel-subtitle">Use the number on a gift tag, or a short description. One gift per player.</p></div><span class="step-tag">02</span></div>
-            <label class="field-label" for="gifts-input"><span>Gift identifiers</span><span class="counter" id="gifts-count">0 gifts</span></label>
-            <textarea id="gifts-input" placeholder="Gift 1&#10;Gift 2&#10;Gift 3&#10;Gift 4&#10;Gift 5&#10;Gift 6" spellcheck="false"></textarea>
-            <div class="input-note"><span>Gift contents stay secret; this is just the identifier.</span><span>Labels must be unique.</span></div>
-            <div class="warning-note hidden" id="setup-count-warning"></div>
+            <div class="panel-head"><div><h3>Gift pool</h3><p class="panel-subtitle">You do not need to identify gifts ahead of time. The app creates one numbered gift for each player.</p></div><span class="step-tag">02</span></div>
+            <div class="gift-pool-preview" id="gift-pool-preview"></div>
+            <div class="input-note"><span>Gift numbers are assigned automatically. Names are entered only when each gift is unwrapped.</span></div>
           </section>
 
           <section class="panel">
@@ -79,7 +77,7 @@
     <section class="view" id="view-game">
       <div class="game-topline" id="game-topline">
         <div><span class="eyebrow">Live game</span><div class="game-name">Your White Elephant exchange</div></div>
-        <div class="autosave"><span class="save-dot"></span> Autosaved</div>
+        <div class="autosave"><span class="save-dot"></span> Autosaved <button class="button secondary tv-exit hidden" id="tv-exit-button" type="button">Exit TV mode</button></div>
       </div>
       <div class="progress-wrap">
         <div class="progress-top"><span id="game-progress-label">0 of 0 gifts opened</span><span id="game-progress-percent">0%</span></div>
@@ -94,7 +92,7 @@
       <div class="action-layout">
         <section class="stack">
           <section class="panel">
-            <div class="section-heading"><div><h3>Gift table</h3><p>Tap an opened gift to select it as a steal target.</p></div><span class="counter" id="stat-opened">0/0</span></div>
+            <div class="section-heading"><div><h3>Gift table</h3><p>Opened gifts show their revealed name and current holder. Select one to steal it.</p></div><span class="counter" id="stat-opened">0/0</span></div>
             <div class="gift-grid" id="gift-board"></div>
           </section>
           <section class="panel">
@@ -109,13 +107,15 @@
             <p id="current-action-note">Choose one of the available actions.</p>
             <div class="action-note" id="action-rule-note">The app checks all house rules before accepting a steal.</div>
             <div class="hidden" id="new-gift-action">
-              <label class="selection-label" for="open-gift-select">Choose an unopened gift</label>
+              <label class="selection-label" for="open-gift-select">Choose a gift number from the pool</label>
               <select id="open-gift-select"></select>
-              <button class="button primary full" id="open-gift-button" type="button">Unwrap selected gift</button>
+              <button class="button primary full" id="open-gift-button" type="button">Unwrap this gift</button>
+              <div class="gift-name-entry hidden" id="gift-name-entry"><label class="selection-label" for="gift-name-input">What is the gift?</label><input id="gift-name-input" type="text" maxlength="80" placeholder="Enter the revealed gift name"><button class="button primary full" id="confirm-open-gift" type="button">Reveal and assign gift</button><button class="button full" id="cancel-open-gift" type="button">Cancel</button></div>
             </div>
             <div class="hidden" id="steal-action-wrap">
-              <span class="selection-label">Selected steal target</span>
-              <div class="action-target" id="selected-target-name">Select an eligible gift card below</div>
+              <label class="selection-label" for="steal-target-select">Choose a gift and its current owner</label>
+              <select id="steal-target-select"></select>
+              <div class="action-target" id="selected-target-name">Select an eligible gift below</div>
             </div>
             <button class="button primary full hidden" id="steal-action" type="button">Steal selected gift</button>
             <button class="button secondary full hidden" id="keep-bonus-action" type="button">Keep my gift · End bonus turn</button>
@@ -167,6 +167,7 @@
   </main>
   <input type="file" id="import-file" accept=".json,application/json" hidden />
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="tv-mode-indicator hidden" id="tv-mode-indicator">TV PRESENTATION · <button type="button" id="tv-exit-floating">Exit</button></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>
