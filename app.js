@@ -4,14 +4,8 @@ const key='white-elephant-game-v4';
 const previousKey='white-elephant-game-v3';
 let game=null,rules={...E.DEFAULT_RULES},undo=[],selected=null,order='listed',pendingGiftId=null;
 const defs=[
-['maxStealsPerGift','Steals allowed per gift',0,10,'steals','0 = unlimited'],
-['maxStealsInitiatedPerPlayer','Steals initiated per player',0,10,'steals','0 = unlimited'],
-['maxTimesStolenFromPerPlayer','Times a player may be stolen from',0,10,'times','0 = unlimited'],
-['maxStealsPerTurn','Maximum steals in one chain',1,10,'steals','Default 2 follows Rule 7'],
-['maxStealsSameGiftPerChain','Same gift steals in one chain',0,5,'times','0 = unlimited'],
-['maxOwnershipChangesPerGift','Ownership changes per gift',0,15,'changes','0 = unlimited'],
-['giftProtectionTurns','Gift protection after a transfer',0,10,'turns','0 = no protection'],
-['minimumGiftHoldTurns','Minimum turns held before stealing',0,10,'turns','0 = no minimum'],
+['maxStealsPerGift','Maximum steals per gift',0,10,'steals','0 = unlimited'],
+['maxStealsPerTurn','Steals allowed in a chain',1,10,'steals','Default 2 follows Rule 7'],
 ['maxBonusChainSteals','Steals in Player #1 bonus chain',1,10,'steals','Maximum final chain length']
 ];
 const switches=[
@@ -83,10 +77,10 @@ function history(){if(!game){$('#history-events').textContent='No game yet.';ret
 function doTrade(a,b){act(()=>E.tradeGifts(game,a,b));history()}
 function exportBackup(){if(!game)return toast('No game to export.');let blob=new Blob([E.exportGame(game)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='white-elephant-game.json';a.click();URL.revokeObjectURL(url)}
 function importBackup(file){let reader=new FileReader();reader.onload=()=>{try{game=E.importGame(reader.result);game.gifts.forEach((g,i)=>{if(!g.label)g.label='Gift #'+(i+1);if(g.displayName===undefined)g.displayName=g.history?.length?g.label:null});undo=[];render();setTab('game');toast('Game imported.')}catch(e){toast(e.message)}};reader.readAsText(file)}
-function toggleTV(on){document.body.classList.toggle('tv-mode',on);$('#tv-mode-button').textContent=on?'Exit TV mode':'TV mode';$('#tv-exit-button').classList.toggle('hidden',!on);$('#tv-mode-indicator').classList.toggle('hidden',!on);if(on){setTab('game');if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+function toggleTV(on){document.body.classList.toggle('tv-mode',on);$('#tv-mode-button').textContent=on?'Exit TV mode':'TV mode';$('#tv-exit-button').classList.toggle('hidden',!on);$('#tv-mode-indicator').classList.toggle('hidden',!on);save();}
 $('#players-input').value='';$('#gifts-input')?.remove();
 try{let s=JSON.parse(localStorage.getItem(key)||localStorage.getItem(previousKey)||'null');if(s){game=s.game;rules={...E.DEFAULT_RULES,...s.rules};undo=s.undo||[];if(game)$('#players-input').value=game.players.map(p=>p.name).join('\n')}}catch{}
-buildRules();counts();$('#players-input').oninput=counts;
+document.body.classList.add('tv-mode');$('#tv-mode-button').textContent='Exit TV mode';$('#tv-exit-button').classList.remove('hidden');$('#tv-mode-indicator').classList.remove('hidden');buildRules();counts();$('#players-input').oninput=counts;
 $('#order-select').onchange=e=>{order=e.target.value;counts()};
 $('#load-example').onclick=()=>{$('#players-input').value='Alex\nBlake\nCasey\nDevon\nEmerson\nFinley';counts()};
 $('#start-game').onclick=start;$('#reset-rules').onclick=()=>{rules={...E.DEFAULT_RULES};buildRules();save()};
