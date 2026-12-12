@@ -27,12 +27,12 @@ function advance(g){
  if(!getWrappedGifts(g).length){if(g.rules.playerOneBonus&&!g.bonusStarted){g.phase='bonus';g.bonusStarted=true;g.turnIndex=0;g.turnNumber=g.players.length+1}else g.phase='complete'}
  else{g.turnIndex=(g.turnIndex+1)%g.players.length;g.turnNumber++}
 }
-export function openNewGift(g,id,actorId=currentActorId(g)){
+export function openNewGift(g,id,giftName='',actorId=currentActorId(g)){
  if(g.phase!=='regular'||isForcedToChoose(g))throw Error('Resolve the current steal chain first.');
  const gift=getGift(g,id),actor=getPlayer(g,actorId);
  if(!gift||gift.status!=='wrapped')throw Error('That gift is not available to open.');
  if(getHeldGift(g,actorId))throw Error('You already hold a gift.');
- gift.status='held';gift.ownerId=actorId;gift.history.push({playerId:actorId,kind:'opened',turn:g.turnNumber});actor.everHeld.push(id);log(g,'opened',actorId,id);advance(g);return g;
+ gift.status='held';gift.ownerId=actorId;gift.displayName=String(giftName||'').trim()||('Gift #'+gift.label.replace(/\\D/g,''));gift.history.push({playerId:actorId,kind:'opened',turn:g.turnNumber});actor.everHeld.push(id);log(g,'opened',actorId,id);advance(g);return g;
 }
 function transfer(g,gift,actor){
  const previous=getPlayer(g,gift.ownerId);if(previous)previous.timesStolenFrom++;
