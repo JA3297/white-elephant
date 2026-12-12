@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#244a38" />
+  <meta name="description" content="A configurable White Elephant gift exchange game manager. Track players, gifts, steals, turn chains, and house rules." />
+  <title>White Elephant Game Manager</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🎁</div>
+        <div><h1>White Elephant</h1><p>Game Manager</p></div>
+      </div>
+      <div class="header-right"><span id="save-status">Ready to set up</span><button class="header-link" type="button" id="import-button">Import game</button></div>
+    </header>
+
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab-button active" type="button" data-tab="setup">Game setup</button>
+      <button class="tab-button" type="button" data-tab="game">Live game</button>
+      <button class="tab-button" type="button" data-tab="history">History & gifts</button>
+    </nav>
+
+    <section class="view active" id="view-setup">
+      <div class="page-intro">
+        <div><span class="eyebrow">Before the first turn</span><h2 class="page-title">Set up your exchange.</h2><p class="page-description">Add everyone playing, enter the gift labels or numbers, set the draw order, and choose how strict the house rules should be.</p></div>
+        <span class="step-tag">01 / 03</span>
+      </div>
+      <div class="layout-two">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><div><h3>Players</h3><p class="panel-subtitle">One name per line. The listed order becomes the draw order unless you randomize it.</p></div><span class="step-tag">01</span></div>
+            <label class="field-label" for="players-input"><span>Player names</span><span class="counter" id="players-count">0 players</span></label>
+            <textarea id="players-input" placeholder="Alex&#10;Blake&#10;Casey&#10;Devon&#10;Emerson&#10;Finley" spellcheck="false"></textarea>
+            <div class="input-note"><span>Names must be unique.</span><button class="button ghost" type="button" id="load-example">Load sample players & gifts</button></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div><h3>Gift numbers or labels</h3><p class="panel-subtitle">Use the number on a gift tag, or a short description. One gift per player.</p></div><span class="step-tag">02</span></div>
+            <label class="field-label" for="gifts-input"><span>Gift identifiers</span><span class="counter" id="gifts-count">0 gifts</span></label>
+            <textarea id="gifts-input" placeholder="Gift 1&#10;Gift 2&#10;Gift 3&#10;Gift 4&#10;Gift 5&#10;Gift 6" spellcheck="false"></textarea>
+            <div class="input-note"><span>Gift contents stay secret; this is just the identifier.</span><span>Labels must be unique.</span></div>
+            <div class="warning-note hidden" id="setup-count-warning"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div><h3>Draw order</h3><p class="panel-subtitle">The app assigns numbered turns and advances them automatically after each resolved chain.</p></div><span class="step-tag">03</span></div>
+            <label class="field-label" for="order-select"><span>How should numbers be assigned?</span></label>
+            <select id="order-select"><option value="listed">Use the order listed above</option><option value="random">Randomize the player order</option></select>
+            <div class="order-preview" id="order-summary">Add players to preview the order.</div>
+          </section>
+
+          <div class="setup-footer">
+            <div class="hint">Games autosave in this browser. Use Export Game to move a saved game to another device.</div>
+            <button class="button primary large" id="start-game" type="button">Start the game <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="warning-note hidden" id="setup-error" role="alert"></div>
+        </div>
+
+        <aside class="stack">
+          <section class="panel">
+            <div class="panel-head"><div><span class="eyebrow">Fine-tune the table</span><h3 style="margin-top:5px">House rules</h3><p class="panel-subtitle">The default settings preserve the original rules, including the two-steal chain limit in Rule 7.</p></div></div>
+            <div id="rule-sliders"></div>
+            <div class="rule-category" style="margin-top:18px">Rule switches</div>
+            <div id="rule-switches"></div>
+            <div class="rule-actions"><small>Zero means unlimited or disabled where indicated. Original rules can be restored at any time before starting.</small><button class="button" id="reset-rules" type="button">Reset rules</button></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-game">
+      <div class="game-topline" id="game-topline">
+        <div><span class="eyebrow">Live game</span><div class="game-name">Your White Elephant exchange</div></div>
+        <div class="autosave"><span class="save-dot"></span> Autosaved</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-top"><span id="game-progress-label">0 of 0 gifts opened</span><span id="game-progress-percent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="game-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div class="complete-banner hidden" id="game-complete-banner"></div>
+      <section class="turn-card" id="turn-card">
+        <div class="turn-top"><div><div class="turn-eyebrow" id="turn-eyebrow">TURN 1</div><h2 id="turn-title">Waiting for the first player</h2><p id="turn-description">Start a game to begin.</p></div><div><div class="turn-number" id="turn-number">#1</div><div class="turn-eyebrow" id="turn-number-label" style="text-align:center;margin-top:5px">TURN</div></div></div>
+        <div class="turn-bottom"><div class="turn-player"><span class="turn-avatar" id="turn-player-avatar">—</span><div><b id="turn-player-name">No active player</b><small id="turn-player-detail">Scheduled player</small></div></div><div class="chips"><span class="chip hidden" id="chain-chip">0 steals in this chain</span><span class="chip warning hidden" id="forced-chip">New gift required</span></div></div>
+      </section>
+
+      <div class="action-layout">
+        <section class="stack">
+          <section class="panel">
+            <div class="section-heading"><div><h3>Gift table</h3><p>Tap an opened gift to select it as a steal target.</p></div><span class="counter" id="stat-opened">0/0</span></div>
+            <div class="gift-grid" id="gift-board"></div>
+          </section>
+          <section class="panel">
+            <div class="section-heading"><div><h3>Players</h3><p>Current gift ownership and steal statistics.</p></div></div>
+            <div class="player-board" id="player-board"></div>
+          </section>
+        </section>
+
+        <aside class="stack">
+          <section class="action-panel">
+            <h3>Current action</h3>
+            <p id="current-action-note">Choose one of the available actions.</p>
+            <div class="action-note" id="action-rule-note">The app checks all house rules before accepting a steal.</div>
+            <div class="hidden" id="new-gift-action">
+              <label class="selection-label" for="open-gift-select">Choose an unopened gift</label>
+              <select id="open-gift-select"></select>
+              <button class="button primary full" id="open-gift-button" type="button">Unwrap selected gift</button>
+            </div>
+            <div class="hidden" id="steal-action-wrap">
+              <span class="selection-label">Selected steal target</span>
+              <div class="action-target" id="selected-target-name">Select an eligible gift card below</div>
+            </div>
+            <button class="button primary full hidden" id="steal-action" type="button">Steal selected gift</button>
+            <button class="button secondary full hidden" id="keep-bonus-action" type="button">Keep my gift · End bonus turn</button>
+            <button class="button secondary full hidden" id="claim-released-action" type="button">Take released gift · Finish chain</button>
+            <p class="panel-subtitle" style="margin-top:12px">A steal transfers the selected gift to the active player. The player who lost it becomes the next person in the chain.</p>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h3>Game controls</h3><p class="panel-subtitle">Undo mistakes, save a portable backup, or return to setup.</p></div></div>
+            <div class="stack" style="gap:8px">
+              <button class="button full" id="undo-button" type="button">↶ Undo last action</button>
+              <button class="button full" id="export-game-button" type="button">↓ Export game backup</button>
+              <button class="button full" id="open-setup-from-game" type="button">Edit setup / house rules</button>
+              <button class="button danger full" id="reset-game-button" type="button">Clear this game</button>
+            </div>
+            <div class="input-note" style="margin-top:12px"><span id="stat-steals">0</span> total steals<span id="stat-chain">0</span> current chain</div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="panel trade-panel hidden" id="trade-panel">
+        <div class="panel-head"><div><h3>Voluntary trades</h3><p class="panel-subtitle">The bonus turn is finished. Select two players to exchange their gifts.</p></div></div>
+        <div class="trade-grid">
+          <label>Player A<select id="trade-player-a"></select></label>
+          <label>Player B<select id="trade-player-b"></select></label>
+          <button class="button primary" id="trade-button" type="button">Record trade</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="page-intro">
+        <div><span class="eyebrow">The complete record</span><h2 class="page-title">History & ownership.</h2><p class="page-description">Review every turn, see how each gift moved, and check each player’s statistics.</p></div>
+        <span class="step-tag">03 / 03</span>
+      </div>
+      <div class="history-grid">
+        <div class="stack">
+          <section class="panel"><div class="panel-head"><div><h3>Game activity</h3><p class="panel-subtitle">A chronological record of openings, steals, and trades.</p></div></div><div id="history-events"></div></section>
+          <section class="panel"><div class="panel-head"><div><h3>Gift ownership ledger</h3><p class="panel-subtitle">Current holder and each gift’s full ownership path.</p></div></div><div id="history-ledger"></div></section>
+        </div>
+        <div class="stack">
+          <section class="panel"><div class="panel-head"><div><h3>Player statistics</h3><p class="panel-subtitle">Steals initiated, times stolen from, and gifts possessed.</p></div></div><div id="history-stats"></div></section>
+          <section class="panel"><div class="panel-head"><div><h3>Save or move this game</h3><p class="panel-subtitle">Export a backup or import one created on another device.</p></div></div><div class="stack" style="gap:8px"><button class="button primary full" id="export-history-button" type="button">↓ Export game backup</button><button class="button full" id="import-button-history" type="button">↑ Import game backup</button><button class="button full" id="go-game-from-history" type="button">Return to live game</button></div></section>
+          <section class="panel" id="history-trade-panel"><div class="panel-head"><div><h3>Trade after the final turn</h3><p class="panel-subtitle">Voluntary trades are available only when enabled and the game is complete.</p></div></div><div class="trade-grid"><label>Player A<select id="trade-player-a-history"></select></label><label>Player B<select id="trade-player-b-history"></select></label><button class="button primary" id="trade-button-history" type="button">Record trade</button></div></section>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note"><span>White Elephant Game Manager · Built for in-person gift exchanges.</span><span>Games save locally in this browser. Export/import to move a game between devices.</span></footer>
+  </main>
+  <input type="file" id="import-file" accept=".json,application/json" hidden />
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
