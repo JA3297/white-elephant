@@ -49,7 +49,6 @@ function render(){
  $('#turn-number').textContent=bonus?'★':done?'✓':'#'+game.turnNumber;$('#turn-number-label').textContent=bonus?'BONUS':done?'DONE':'TURN';
  $('#turn-player-avatar').textContent=p?.name?.[0]?.toUpperCase()||'—';$('#turn-player-name').textContent=p?.name||'No active player';$('#turn-player-detail').textContent=game.responderId?'Responding to a steal':bonus?'Player #1 final turn':'Scheduled player';
  $('#chain-chip').textContent=game.chain.steals+' steals in this chain';$('#chain-chip').classList.toggle('hidden',!game.chain.steals);$('#forced-chip').classList.toggle('hidden',!forced);
- const canOpen=!done&&!bonus&&wrapped.length>0&&(!E.held); // action availability below
  const mayOpen=!done&&!bonus&&wrapped.length>0;
  $('#new-gift-action').classList.toggle('hidden',!mayOpen);
  $('#open-gift-select').innerHTML=wrapped.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('');
@@ -100,3 +99,5 @@ $('#trade-button').onclick=()=>doTrade($('#trade-player-a').value,$('#trade-play
 $('#trade-button-history').onclick=()=>doTrade($('#trade-player-a-history').value,$('#trade-player-b-history').value);
 $('#history-trade-panel').classList.add('hidden');
 if(game){$('#players-input').value=game.players.map(p=>p.name).join('\n');$('#gifts-input').value=game.gifts.map(g=>g.label).join('\n');render();setTab('game')}else setTab('setup');
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
