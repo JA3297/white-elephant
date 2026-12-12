@@ -1,48 +1,32 @@
 # White Elephant Game Manager
 
-A responsive, browser-based White Elephant game manager with a rules engine based on the rules supplied for the exchange.
+A static, browser-based White Elephant exchange manager. No build step, package manager, server, database, or GitHub Actions workflow is required.
 
-## Features
+## Files
 
-- Player and gift setup with listed or randomized order
-- Guided turns, gift openings, steals, and forced chain responses
-- Previous-ownership enforcement and detailed gift/player ledgers
-- Nine configurable sliders for per-gift, per-player, per-turn, chain, protection, hold, and bonus-turn limits
-- Rule switches for ownership restrictions, chain enforcement, Player #1's bonus, trades, repeated gift steals, and repeat victims
-- Undo, browser autosave, and game export/import
-- Installable progressive web app with offline caching
-- Automated rules-engine tests
+- `index.html` — app entry point
+- `styles.css` — responsive interface
+- `app.js` — setup, live game, gift table, history, import/export, and controls
+- `game-engine.js` — turn, steal-chain, ownership, and house-rule logic
+- `manifest.webmanifest`, `service-worker.js`, `favicon.svg` — optional install/offline support
 
-## Website
+## Deploy with GitHub Pages manually
 
-After the GitHub Pages workflow completes successfully:
+1. Open the repository **Settings**.
+2. Select **Pages** in the left sidebar.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select branch **main** and folder **/(root)**.
+5. Click **Save**.
+6. Wait for GitHub Pages to publish. The site URL will be shown in the Pages settings, typically `https://ja3297.github.io/white-elephant/`.
 
-https://ja3297.github.io/white-elephant/
+There is deliberately no GitHub Actions deployment workflow in this repository. This prevents automatic deployment runs and their notification emails.
 
-The workflow reconstructs the source package, runs the test suite, and deploys the static site.
+## Run locally
 
-## Source package
+Open `index.html` in a browser. For service-worker testing, use a local static server (for example, `python -m http.server 8000`) and visit `http://localhost:8000`.
 
-The complete source tree is stored as sequential Base64 segments in `archive/part-*.b64`. Reconstruct it locally with:
+## Game behavior
 
-```bash
-cat archive/part-*.b64 | base64 --decode > white-elephant.tar.gz
-mkdir white-elephant-source
-tar -xzf white-elephant.tar.gz -C white-elephant-source
-```
+The default rules implement the supplied exchange rules: numbered turns, new-gift choices, steals, previous-ownership restriction, the Rule 7 chain limit (two steals), Player #1's final bonus turn, and optional post-game voluntary trades. Additional sliders add configurable caps and gift protection.
 
-The extracted project includes the standalone app, game engine, styling, PWA assets, documentation, and tests.
-
-## Local development
-
-Use Node.js 22 or later. From the extracted source directory:
-
-```bash
-npm test
-```
-
-Then serve the directory with any static HTTP server and open `index.html`. The service worker and installable-app features require localhost or HTTPS.
-
-## Game data and synchronization
-
-Game state is saved in the current browser. Use Export / Import to transfer a saved game between devices. Live multi-device synchronization is not included.
+Game state autosaves in the browser's local storage. Use Export Game and Import Game to transfer it between browsers/devices. There is no cloud synchronization.
