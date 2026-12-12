@@ -1,33 +1,48 @@
 # White Elephant Game Manager
 
-A responsive, browser-based White Elephant gift exchange manager with configurable house rules.
+A responsive, browser-based White Elephant game manager with a rules engine based on the rules supplied for the exchange.
 
 ## Features
 
-- Player and gift setup, randomized or manual turn order
-- Enforced ownership history and steal eligibility
-- Configurable steal limits, chain limits, freezes, protection windows, and bonus-turn rules
-- Player and gift ledgers, activity history, and undo
-- Save, export, and import game sessions
-- Installable progressive web app with offline support
+- Player and gift setup with listed or randomized order
+- Guided turns, gift openings, steals, and forced chain responses
+- Previous-ownership enforcement and detailed gift/player ledgers
+- Nine configurable sliders for per-gift, per-player, per-turn, chain, protection, hold, and bonus-turn limits
+- Rule switches for ownership restrictions, chain enforcement, Player #1's bonus, trades, repeated gift steals, and repeat victims
+- Undo, browser autosave, and game export/import
+- Installable progressive web app with offline caching
 - Automated rules-engine tests
 
-## Source
+## Website
 
-The complete standalone application source, tests, assets, and project documentation are included in [white-elephant-project.zip](./white-elephant-project.zip).
-
-## Website deployment
-
-GitHub Actions extracts the source archive, runs the rules-engine tests, and deploys the static site to GitHub Pages whenever changes are pushed to `main`.
-
-After the first successful deployment, enable GitHub Pages with **Deploy from a branch / GitHub Actions** if GitHub prompts for a Pages source. The expected URL is:
+After the GitHub Pages workflow completes successfully:
 
 https://ja3297.github.io/white-elephant/
 
+The workflow reconstructs the source package, runs the test suite, and deploys the static site.
+
+## Source package
+
+The complete source tree is stored as sequential Base64 segments in `archive/part-*.b64`. Reconstruct it locally with:
+
+```bash
+cat archive/part-*.b64 | base64 --decode > white-elephant.tar.gz
+mkdir white-elephant-source
+tar -xzf white-elephant.tar.gz -C white-elephant-source
+```
+
+The extracted project includes the standalone app, game engine, styling, PWA assets, documentation, and tests.
+
 ## Local development
 
-1. Extract `white-elephant-project.zip`.
-2. Open the extracted `white-elephant/index.html` in a local static server.
-3. Run `npm test` inside the extracted project directory (Node.js 22 or later).
+Use Node.js 22 or later. From the extracted source directory:
 
-Game data is stored in the browser by default. Use the built-in export/import feature to move a game between devices; live multi-device synchronization is not included.
+```bash
+npm test
+```
+
+Then serve the directory with any static HTTP server and open `index.html`. The service worker and installable-app features require localhost or HTTPS.
+
+## Game data and synchronization
+
+Game state is saved in the current browser. Use Export / Import to transfer a saved game between devices. Live multi-device synchronization is not included.
