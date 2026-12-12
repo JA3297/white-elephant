@@ -1,0 +1,10 @@
+{
+  "name": "White Elephant Game Manager",
+  "short_name": "White Elephant",
+  "description": "Manage a White Elephant gift exchange.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f3",
+  "theme_color": "#244b36",
+  "icons": [{"src":"favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
